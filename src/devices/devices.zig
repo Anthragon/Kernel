@@ -62,7 +62,7 @@ fn register_device(
     implPointer: *anyopaque,
     implVtable: *const root.lib.common.devices.VTable,
 ) !struct { id: usize, status: DeviceStatus } {
-    const nameclone = allocator.dupeZ(u8, devname) catch root.oom_panic();
+    const nameclone = allocator.dupeSentinel(u8, devname, 0) catch root.oom_panic();
     errdefer allocator.free(nameclone);
 
     const dev = allocator.create(Device) catch root.oom_panic();

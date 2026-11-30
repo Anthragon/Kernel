@@ -102,7 +102,7 @@ fn setup_filesystem() void {
                 allocator.free(part_buf);
             }
 
-            const boot_node = root.fs.mount_disk_by_identifier_part_by_identifier(disk_buf.ptr, part_buf.ptr);
+            const boot_node = root.fs.mount_by_id(disk_buf.ptr, part_buf.ptr);
             root.fs.chroot(boot_node);
         },
         //else => unreachable,
@@ -137,7 +137,7 @@ fn setup_filesystem() void {
                 const entry_part: [:0]const u8 = std.mem.sliceTo(i.Table.get("part").?.String, 0);
                 const entry_path: [:0]const u8 = std.mem.sliceTo(i.Table.get("path").?.String, 0);
 
-                const entry_node = root.fs.mount_disk_by_identifier_part_by_identifier(
+                const entry_node = root.fs.mount_by_id(
                     entry_disk,
                     entry_part,
                 );

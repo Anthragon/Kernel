@@ -68,13 +68,13 @@ fn register_module_internal(
         return error.ModuleAlreadyRegistered;
     }
 
-    const namecopy = try allocator.dupeZ(u8, name);
+    const namecopy = try allocator.dupeSentinel(u8, name, 0);
     errdefer allocator.free(namecopy);
-    const vercopy = try allocator.dupeZ(u8, version);
+    const vercopy = try allocator.dupeSentinel(u8, version, 0);
     errdefer allocator.free(vercopy);
-    const autcopy = try allocator.dupeZ(u8, author);
+    const autcopy = try allocator.dupeSentinel(u8, author, 0);
     errdefer allocator.free(autcopy);
-    const liccopy = try allocator.dupeZ(u8, license);
+    const liccopy = try allocator.dupeSentinel(u8, license, 0);
     errdefer allocator.free(liccopy);
 
     modules_map.put(allocator, @bitCast(uuid), .{

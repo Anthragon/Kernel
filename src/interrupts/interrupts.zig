@@ -8,7 +8,7 @@ const log = std.log.scoped(.interrupt);
 const TaskContext = sys.threading.TaskContext;
 
 pub const InterruptHandler = *const fn (*TaskContext) void;
-pub var interrupts: [256]?InterruptHandler = [_]?InterruptHandler{null} ** 256;
+pub var interrupts: [256]?InterruptHandler = @splat(null);
 
 pub const syscall_vector: u8 = 0x80;
 pub const spurious_vector: u8 = 0xFF;

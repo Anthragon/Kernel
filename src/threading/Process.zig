@@ -37,7 +37,7 @@ creation_timestamp: u64,
 // TODO allocated memory data
 
 pub fn create_task(s: *@This(), entry: TaskEntry, stack: ?[]u8, priority: u8) !*Task {
-    errdefer |err| log.debug("!!! Failed to create task: {s}", .{@errorName(err)});
+    errdefer log.debug("!!! Failed to create task", .{});
 
     const tid: usize = b: {
         if (s.task_rover > s.tasks.len) try s.enlarge_task_list();
@@ -98,7 +98,7 @@ pub fn create_task(s: *@This(), entry: TaskEntry, stack: ?[]u8, priority: u8) !*
 }
 
 fn enlarge_task_list(s: *@This()) !void {
-    errdefer |err| log.debug("Failed to enlarge task list: {s}", .{@errorName(err)});
+    errdefer log.debug("Failed to enlarge task list", .{});
 
     const new_size = @max(1, s.tasks.len + (std.math.divCeil(usize, s.tasks.len, 2) catch unreachable));
     const new_list = try allocator.alloc(?*Task, new_size);

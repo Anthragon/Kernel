@@ -84,7 +84,7 @@ pub fn mount_by_id(disk: [*:0]const u8, part: [*:0]const u8) callconv(.c) FsNode
     log.debug("mount requested - {s} : {s}", .{ disk, part });
 
     const getdbipbi: *const fn ([*:0]const u8, [*:0]const u8) callconv(.c) ?*lib.common.PartEntry =
-        @ptrCast(@alignCast((root.capabilities.get_callable("Devices.MassStorage::get_partition_by_id") catch @panic("Not a callable") orelse @panic("Callable not found!"))));
+        @ptrCast(@alignCast((root.capabilities.get_callable("Devices.MassStorage::get_part_by_id") catch @panic("Not a callable") orelse @panic("Callable not found!"))));
 
     const entry = getdbipbi(disk, part) orelse @panic("Trying to mount a null partition entry!");
     return mount(entry);
@@ -105,9 +105,9 @@ pub fn set_mount_point(node: FsNode, path: [*:0]const u8) Result(void) {
 }
 pub fn set_mount_point_internal(node: FsNode, path: []const u8) KernelError!void {
     const path_separator = std.mem.lastIndexOfLinear(u8, path, "/") orelse return KernelError.InvalidPath;
-    const dir_path = allocator.dupeZ(u8, path[0..path_separator]) catch root.oom_panic();
+    const dir_path = allocator.dupeSentinel(u8, path[0..path_separator], 0) catch root.oom_panic();
     defer allocator.free(dir_path);
-    const node_name = allocator.dupeZ(u8, path[path_separator + 1 ..]) catch root.oom_panic();
+    const node_name = allocator.dupeSentinel(u8, path[path_separator + 1 ..], 0) catch root.oom_panic();
     defer allocator.free(node_name);
 
     const parent_node: FsNode = try get_node(dir_path).asbuiltin();
@@ -130,7 +130,6 @@ pub fn lsroot() callconv(.c) void {
 
     var buffer: std.ArrayList(u8) = .empty;
     defer buffer.deinit(allocator);
-    const writer = buffer.writer(allocator);
 
     const Entry = struct {
         iter: FsNode.FsNodeIterator,
@@ -149,13 +148,13 @@ pub fn lsroot() callconv(.c) void {
         var last = &stack.items[stack.items.len - 1];
 
         if (last.iter.next()) |node| {
-            writer.writeBytesNTimes("  ", last.level) catch unreachable;
+            buffer.appendNTimes(allocator, ' ', last.level * 2) catch root.oom_panic();
 
             if (node.flags.iterable) {
                 const name = std.mem.sliceTo(node.name, 0);
-                writer.print("{s}/", .{name}) catch unreachable;
-                writer.writeByteNTimes(' ', 19 - name.len) catch unreachable;
-                writer.print(" {s}", .{node.type}) catch unreachable;
+                buffer.print(allocator, "{s}/", .{name}) catch unreachable;
+                buffer.appendNTimes(allocator, ' ', 19 - name.len) catch root.oom_panic();
+                buffer.print(allocator, " {s}", .{node.type}) catch unreachable;
 
                 const iter = node.get_iterator().asbuiltin() catch |err| @panic(@errorName(err));
                 stack.append(allocator, .{
@@ -163,7 +162,7 @@ pub fn lsroot() callconv(.c) void {
                     .level = last.level + 1,
                 }) catch root.oom_panic();
             } else {
-                writer.print("{s: <20} {s: <25}", .{ node.name, node.type }) catch unreachable;
+                buffer.print(allocator, "{s: <20} {s: <25}", .{ node.name, node.type }) catch unreachable;
 
                 const size = node.get_size();
                 if (size.isok()) {
@@ -171,11 +170,11 @@ pub fn lsroot() callconv(.c) void {
                         size.value,
                         &lib.utils.units.data,
                     );
-                    writer.print(" {d:.2} {s}", .{ unit.@"0", unit.@"1" }) catch unreachable;
-                } else writer.print("Unk", .{}) catch unreachable;
+                    buffer.print(allocator, " {d:.2} {s}", .{ unit.@"0", unit.@"1" }) catch unreachable;
+                } else buffer.print(allocator, "Unk", .{}) catch unreachable;
             }
 
-            writer.writeByte('\n') catch unreachable;
+            buffer.append(allocator, '\n') catch root.oom_panic();
         } else {
             var i = stack.pop().?;
             i.iter.deinit();

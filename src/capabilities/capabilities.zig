@@ -71,19 +71,17 @@ pub fn lscaps() void {
     var buf: std.ArrayList(u8) = .empty;
     defer buf.deinit(allocator);
 
-    var writer = buf.writer(allocator);
-
     for (capabilities_map.values()) |v| {
         switch (v.data) {
-            .callable => |c| writer.print(
+            .callable => |c| buf.print(allocator, 
                 "[{f}] PC {s: <50} -> 0x" ++ (if (@sizeOf(usize) == 8) "{x:0>16}" else "{x:0>8}") ++ "\n",
                 .{ v.module_guid, v.full_identifier, @intFromPtr(c) },
             ) catch root.oom_panic(),
-            .property => |c| writer.print(
+            .property => |c| buf.print(allocator, 
                 "[{f}] PP {s: <50} -> {{ get = 0x" ++ (if (@sizeOf(usize) == 8) "{x:0>16}" else "{x:0>8}") ++ ", set = 0x" ++ (if (@sizeOf(usize) == 8) "{x:0>16}" else "{x:0>8}") ++ " }}\n",
                 .{ v.module_guid, v.full_identifier, @intFromPtr(c.getter_callback), @intFromPtr(c.setter_callback) },
             ) catch root.oom_panic(),
-            .event => |c| writer.print(
+            .event => |c| buf.print(allocator, 
                 "[{f}] PE {s: <50} -> {{ bind = 0x" ++ (if (@sizeOf(usize) == 8) "{x:0>16}" else "{x:0>8}") ++ ", unbind = 0x" ++ (if (@sizeOf(usize) == 8) "{x:0>16}" else "{x:0>8}") ++ " }}\n",
                 .{ v.module_guid, v.full_identifier, @intFromPtr(c.bind_callback), @intFromPtr(c.unbind_callback) },
             ) catch root.oom_panic(),

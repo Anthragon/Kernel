@@ -1,7 +1,7 @@
 const std = @import("std");
 const root = @import("root");
 
-pub const Guid = packed struct {
+pub const Guid = packed struct(u128) {
     data1: u32,
     data2: u16,
     data3: u16,

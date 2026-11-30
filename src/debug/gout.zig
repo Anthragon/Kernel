@@ -4,17 +4,17 @@ const gl = root.basicgl;
 
 const max_screen_width = 200;
 const max_screen_height = 50;
-var screen_buffer: [max_screen_width * max_screen_height]u8 = [_]u8{0} ** (max_screen_width * max_screen_height);
+var screen_buffer: [max_screen_width * max_screen_height]u8 = @splat(0);
 var screenx: usize = 0;
 var screeny: usize = 0;
 
-var screen_writer: std.io.Writer = .{
+var screen_writer: std.Io.Writer = .{
     .buffer = &.{},
     .end = 0,
     .vtable = &.{ .drain = screen_buffer_drain },
 };
 
-pub fn swriter() *std.io.Writer {
+pub fn swriter() *std.Io.Writer {
     return &screen_writer;
 }
 
@@ -31,7 +31,7 @@ pub fn redraw_screen() void {
     }
 }
 
-fn screen_buffer_drain(_: *std.io.Writer, data: []const []const u8, splen: usize) !usize {
+fn screen_buffer_drain(_: *std.Io.Writer, data: []const []const u8, splen: usize) !usize {
     _ = splen;
 
     var count: usize = 0;

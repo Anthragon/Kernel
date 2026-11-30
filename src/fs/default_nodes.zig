@@ -20,7 +20,7 @@ pub const VirtualDirectory = struct {
         const allocator = root.fs.get_fs_allocator();
 
         const this = allocator.create(VirtualDirectory) catch root.oom_panic();
-        const name_copy = allocator.dupeZ(u8, name) catch root.oom_panic();
+        const name_copy = allocator.dupeSentinel(u8, name, 0) catch root.oom_panic();
         this.* = .{
             .name = name_copy,
         };
@@ -94,7 +94,7 @@ pub const MountPoint = struct {
         const allocator = root.fs.get_fs_allocator();
 
         const this = allocator.create(MountPoint) catch root.oom_panic();
-        const name_copy = allocator.dupeZ(u8, name) catch root.oom_panic();
+        const name_copy = allocator.dupeSentinel(u8, name, 0) catch root.oom_panic();
         this.* = .{
             .name = name_copy,
             .target = target,

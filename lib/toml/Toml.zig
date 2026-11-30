@@ -10,7 +10,7 @@ const Value = union(enum) {
     Array: []Value,
     Table: std.StringArrayHashMapUnmanaged(Value),
 
-    pub fn format(s: @This(), fmt: *std.io.Writer) !void {
+    pub fn format(s: @This(), fmt: *std.Io.Writer) !void {
         switch (s) {
             .String => |str| fmt.print("'{s}'", .{std.mem.sliceTo(str, 0)}) catch unreachable,
             .Integer => |int| fmt.writeInt(i64, int, .little) catch unreachable,
@@ -83,7 +83,7 @@ pub fn parseToml(allocator: std.mem.Allocator, toml: []const u8) !@This() {
         // Key = value
         if (std.mem.indexOf(u8, trimmed, "=")) |eq_pos| {
             const key = std.mem.trim(u8, trimmed[0..eq_pos], " \t");
-            var value_str = std.mem.trimLeft(u8, trimmed[eq_pos + 1 ..], " \t");
+            var value_str = std.mem.trimStart(u8, trimmed[eq_pos + 1 ..], " \t");
 
             if (value_str.len > 0 and value_str[0] == '[' and value_str[value_str.len - 1] != ']') {
                 var end_line: []const u8 = value_str;
@@ -113,7 +113,7 @@ fn parseTomlValue(allocator: std.mem.Allocator, value: []const u8) !Value {
 
     // Parse String
     if (trimmed.len >= 2 and ((trimmed[0] == '"' and trimmed[trimmed.len - 1] == '"') or (trimmed[0] == '\'' and trimmed[trimmed.len - 1] == '\''))) {
-        return Value{ .String = try allocator.dupeZ(u8, trimmed[1 .. trimmed.len - 1]) };
+        return Value{ .String = try allocator.dupeSentinel(u8, trimmed[1 .. trimmed.len - 1], 0) };
     }
 
     // Parse Array
@@ -193,7 +193,7 @@ fn splitTopLevelComma(gpa: std.mem.Allocator, s: []const u8) ![][]const u8 {
     return try result.toOwnedSlice(gpa);
 }
 
-pub fn format(s: *const @This(), fmt: *std.io.Writer) !void {
+pub fn format(s: *const @This(), fmt: *std.Io.Writer) !void {
 
     // Check if array of tables
     if (s.content.values().len == 1 and s.content.values()[0] == .Array) {
