@@ -60,7 +60,7 @@ pub fn build(b: *std.Build) void {
     kernel_mod.strip = false;
     kernel_mod.single_threaded = true;
 
-    const target_system_impl = b.dependency("system", .{}).module("system");
+    const target_system_impl = b.dependency("system", .{ .optimize = optimize }).module("system");
     kernel_mod.addImport("system", target_system_impl);
 
     kernel_mod.addImport("lib", kernel_lib);

@@ -7,7 +7,7 @@ const allocator = root.mem.heap.kernel_buddy_allocator;
 const Task = root.threading.Task;
 const TaskContext = root.threading.TaskContext;
 
-var task_list: std.ArrayListUnmanaged(*Task) = undefined;
+var task_list: std.ArrayListUnmanaged(*Task) = .empty;
 var current_task: ?*Task = null;
 var next_index: usize = 0;
 
